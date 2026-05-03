@@ -1,4 +1,5 @@
 import z from 'zod';
+import axios from 'axios';
 import type { ActionState } from '../interfaces';
 
 export const createInitialState = <T>(): ActionState<T> => {
@@ -17,9 +18,20 @@ export const handleZodErros = <T>(error: unknown, rawData: Partial<T>) => {
       formData: rawData,
     };
   }
+  if (axios.isAxiosError(error)) {
+    const message =
+      error.response?.data?.message ||
+      error.response?.data?.error ||
+      'Error en el servidor';
+    return {
+      errors: {},
+      message,
+      formData: rawData,
+    };
+  }
   return {
     errors: {},
-    message: 'Paso un problema',
+    message: 'Ocurrió un problema inesperado',
     formData: rawData,
   };
 };
